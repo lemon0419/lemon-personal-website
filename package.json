@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "start": "vite --host 0.0.0.0",
     "build": "vite build",
     "lint": "tsgo -p tsconfig.check.json; npx biome lint; .rules/check.sh;npx tailwindcss -i ./src/index.css -o /dev/null 2>&1 | grep -E '^(CssSyntaxError|Error):.*' || true;.rules/testBuild.sh"
   },
@@ -39,6 +40,7 @@
     "@radix-ui/react-tooltip": "^1.2.8",
     "@sentry/react": "^9.47.1",
     "@supabase/supabase-js": "2.103.1",
+    "@tencent-ai/workbuddy-cloud-sdk": "0.1.4-dev.71e5d1e.202611161655",
     "axios": "^1.13.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useI18n } from '@/contexts/I18nContext';
 import { t } from '@/lib/i18n';
-import { sendStreamRequest } from '@/lib/sse';
+import { cloud } from '@/lib/cloud';
 import { Send, User, Sparkles } from 'lucide-react';
 
 interface Message {
@@ -57,7 +57,7 @@ function ChatBubble({ message }: { message: Message }) {
           <User className="w-4 h-4" />
         ) : (
           <img
-            src="/images/character/chat-avatar.png"
+            src="/images/character/chat-avatar.webp"
             alt="ZQN"
             className="w-5 h-5 object-cover"
           />
@@ -105,6 +105,12 @@ export default function DigitalTwinChat() {
   const [isStreaming, setIsStreaming] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  // 会话路由 ID：聊天窗口场景由应用自己生成并复用
+  const conversationIdRef = useRef<string>(
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : `chat-${Date.now()}`
+  );
 
   // 当 locale 切换时更新引导消息
   useEffect(() => {
@@ -122,60 +128,68 @@ export default function DigitalTwinChat() {
 
       const userMessage = text.trim();
       setInput('');
-      setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
+      // 先追加用户消息 + 一个空的助手占位，流式内容写入占位气泡
+      setMessages((prev) => [
+        ...prev,
+        { role: 'user', content: userMessage },
+        { role: 'assistant', content: '' },
+      ]);
       setIsStreaming(true);
 
       const allMessages: Message[] = [
-        { role: 'system', content: SYSTEM_PROMPT },
-        ...messages.slice(-5), // 保留最近5轮对话
+        { role: 'system', content: SYSTEM_PROMPT }, // 首条必须是 system
+        ...messages.slice(-5), // 保留最近上下文
         { role: 'user', content: userMessage },
       ];
 
-      abortRef.current = new AbortController();
-
+      const controller = new AbortController();
+      abortRef.current = controller;
       let accumulatedContent = '';
 
-      await sendStreamRequest({
-        functionUrl: `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/wenxin-text-generation`,
-        requestBody: {
+      try {
+        for await (const chunk of cloud.llm.chat.completions.create({
+          model: 'auto',
           messages: allMessages,
-        },
-        supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-        onData: (data) => {
-          if (data === '[DONE]') return;
-          try {
-            const parsed = JSON.parse(data);
-            const chunk = parsed.choices?.[0]?.delta?.content ?? '';
-            if (chunk) {
-              accumulatedContent += chunk;
-              setMessages((prev) => {
-                const last = prev[prev.length - 1];
-                if (last && last.role === 'assistant') {
-                  return [...prev.slice(0, -1), { ...last, content: accumulatedContent }];
-                }
-                return [...prev, { role: 'assistant', content: accumulatedContent }];
-              });
-            }
-          } catch {
-            // 跳过无法解析的帧
+          stream: true,
+          temperature: 0.85,
+          conversationId: conversationIdRef.current,
+          signal: controller.signal,
+        })) {
+          const delta = chunk.choices[0]?.delta;
+          if (delta?.content) {
+            accumulatedContent += delta.content;
+            const snapshot = accumulatedContent;
+            setMessages((prev) => {
+              const last = prev[prev.length - 1];
+              if (last && last.role === 'assistant') {
+                return [...prev.slice(0, -1), { ...last, content: snapshot }];
+              }
+              return [...prev, { role: 'assistant', content: snapshot }];
+            });
           }
-        },
-        onComplete: () => {
-          setIsStreaming(false);
-        },
-        onError: (error) => {
-          console.error('Stream error:', error);
-          setIsStreaming(false);
-          setMessages((prev) => [
-            ...prev,
-            {
-              role: 'assistant',
-              content: locale === 'zh' ? '抱歉，暂时无法回答，请稍后再试。' : 'Sorry, I cannot answer right now. Please try again later.',
-            },
-          ]);
-        },
-        signal: abortRef.current.signal,
-      });
+        }
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.error('LLM error:', error);
+        const code = (error as { error?: { code?: string } })?.error?.code ?? '';
+        let fallback = locale === 'zh'
+          ? '抱歉，暂时无法回答，请稍后再试。'
+          : 'Sorry, I cannot answer right now. Please try again later.';
+        if (code.startsWith('quota_')) {
+          fallback = locale === 'zh'
+            ? '今天的 AI 额度已用完，明天再来找我聊聊吧～'
+            : "Today's AI quota is used up. Come back tomorrow!";
+        }
+        setMessages((prev) => {
+          const last = prev[prev.length - 1];
+          if (last && last.role === 'assistant' && !last.content) {
+            return [...prev.slice(0, -1), { ...last, content: fallback }];
+          }
+          return [...prev, { role: 'assistant', content: fallback }];
+        });
+      } finally {
+        setIsStreaming(false);
+      }
     },
     [messages, isStreaming, locale]
   );

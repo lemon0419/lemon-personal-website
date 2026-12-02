@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useI18n } from '@/contexts/I18nContext';
 import { t } from '@/lib/i18n';
-import { ChevronLeft, ChevronRight, Eye, FileText, ArrowUpRight, Library, Timer, Clock, EyeIcon, Gift } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, FileText, ArrowUpRight, Library, Timer, Clock, EyeIcon, Gift, BookOpen } from 'lucide-react';
 import { useSpotlight } from '@/hooks/useSpotlight';
 
 // ========== 数据 ==========
@@ -406,6 +406,50 @@ function BirthdayCard({ locale }: { locale: 'zh' | 'en' }) {
   );
 }
 
+/* 性教育精读手册卡片 — 书页截图预览 */
+function HandbookCard({ locale }: { locale: 'zh' | 'en' }) {
+  const spotlightRef = useSpotlight<HTMLAnchorElement>();
+
+  return (
+    <a
+      ref={spotlightRef}
+      href="/works/sex-ed-handbook.html"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="spotlight-card group relative bg-card border border-border/60 rounded-2xl overflow-hidden
+                 diffusion-shadow hover:border-primary/20 transition-all duration-400 flex flex-col h-full"
+    >
+      {/* 视觉区域 — 手册首页截图 */}
+      <div className="relative h-[180px] overflow-hidden flex-shrink-0" style={{ background: 'hsl(30 60% 95%)' }}>
+        <img
+          src="/images/portfolio/handbook-preview.png"
+          alt={t(locale, 'project5')}
+          loading="lazy"
+          className="w-full h-full object-cover object-top"
+        />
+        <div className="absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/80 dark:bg-black/50 backdrop-blur-sm text-[10px] font-medium text-muted-foreground">
+          <BookOpen className="w-3 h-3" />
+          <span>{t(locale, 'webProject')}</span>
+        </div>
+      </div>
+
+      {/* 信息区 */}
+      <div className="relative z-10 p-4 flex flex-col flex-1">
+        <h4 className="text-sm font-bold text-foreground leading-tight group-hover:text-primary transition-colors mb-2">
+          {t(locale, 'project5')}
+        </h4>
+        <p className="text-[11px] text-muted-foreground leading-relaxed mb-3 flex-1">
+          {t(locale, 'project5Desc')}
+        </p>
+        <div className="flex items-center gap-1 text-xs font-medium text-primary group-hover:text-accent transition-colors">
+          <span>{t(locale, 'viewProject')}</span>
+          <ArrowUpRight className="w-3 h-3" />
+        </div>
+      </div>
+    </a>
+  );
+}
+
 /* 公众号推文列表项 — 带缩略图 */
 function ArticleListItem({ article, locale, index }: { article: typeof ARTICLES[0]; locale: 'zh' | 'en'; index: number }) {
   const spotlightRef = useSpotlight<HTMLAnchorElement>();
@@ -561,11 +605,12 @@ export default function PortfolioSection() {
         {/* 最新项目 — 贺卡特写卡 */}
         <BirthdayCard locale={locale} />
 
-        {/* 3列等大卡片 */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* 2列等大卡片 */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <SudokuCard />
           <PrototypeCard locale={locale} />
           <PomodoroCard locale={locale} />
+          <HandbookCard locale={locale} />
         </div>
       </div>
 

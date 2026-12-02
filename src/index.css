@@ -1,8 +1,9 @@
 /* stylelint-disable */
-@import url('https://chinese-font.netlify.app/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css');
-@import url('https://chinese-font.netlify.app/packages/lxgwwenkai/dist/LXGWWenKai-Bold/result.css');
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
+/* 
+ * 字体改为国内 CDN + 非阻塞加载，详见 index.html 中的 <link> 标签。
+ * 霞鹜文楷：npm.elemecdn.com（国内节点）；Outfit / Permanent Marker：jsdelivr。
+ * font-display: swap 让文字先用系统字体渲染，字体到位后平滑替换，不再阻塞首屏。
+ */
 
 @tailwind base;
 @tailwind components;

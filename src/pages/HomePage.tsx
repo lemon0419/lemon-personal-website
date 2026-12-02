@@ -576,7 +576,7 @@ export default function HomePage() {
           <div className="flex justify-end pt-1">
             <div className="img-framed">
               <img
-                src="/images/character/scene-creating.png"
+                src="/images/character/scene-creating.webp"
                 alt="Creating scene"
                 className="w-36 h-36 md:w-48 md:h-48 object-cover"
               />

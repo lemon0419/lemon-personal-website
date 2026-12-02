@@ -415,7 +415,7 @@ export default function SplashPage({ onEnter }: SplashPageProps) {
           style={{ animationDuration: '6s' }}
         >
           <img
-            src="/images/character/一位年轻的中国女性_黑色长发_戴圆框眼镜_穿浅色衬衫_简约水_2026-07-06T09-09-52.png"
+            src="/images/character/一位年轻的中国女性_黑色长发_戴圆框眼镜_穿浅色衬衫_简约水_2026-07-06T09-09-52.webp"
             alt="Portrait"
             className="w-[200px] h-auto md:w-[280px] object-contain"
             style={{

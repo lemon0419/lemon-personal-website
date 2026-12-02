@@ -4,7 +4,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { t } from '@/lib/i18n';
 import {
   Sun, Moon, Sparkles, ArrowLeft, ExternalLink, MessageSquareText,
-  Gamepad2, Library, Timer, Gift
+  Gamepad2, Library, Timer, Gift, BookOpen
 } from 'lucide-react';
 
 const PROJECTS = [
@@ -38,6 +38,14 @@ const PROJECTS = [
     url: '/works/birthday/index.html',
     color: 'hsl(38 55% 90%)',
     icon: Gift,
+    typeLabel: 'webProject',
+  },
+  {
+    id: 'project5',
+    descId: 'project5Desc',
+    url: '/works/sex-ed-handbook.html',
+    color: 'hsl(150 22% 90%)',
+    icon: BookOpen,
     typeLabel: 'webProject',
   },
 ];
@@ -221,7 +229,7 @@ export default function PortfolioPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {PROJECTS.map((project, index) => (
               <WorkCard
                 key={project.id}
