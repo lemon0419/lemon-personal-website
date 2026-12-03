@@ -28,6 +28,9 @@ test-results
 
 # OS
 .DS_Store
+
+# Local backup of removed/unused source images (not deployed, not committed)
+assets-source/
 Thumbs.db
 
 # Editor directories and files

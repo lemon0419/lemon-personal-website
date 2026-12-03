@@ -404,7 +404,7 @@ export default function HomePage() {
                 }}
               >
                 <img
-                  src="/images/character/一位年轻的中国女性_黑色长发_戴圆框眼镜_穿浅色衬衫_极简黑_2026-07-06T09-08-10.png"
+                  src="/images/character/chat-avatar.webp"
                   alt="Portrait"
                   className="w-full h-full object-cover"
                   style={{
