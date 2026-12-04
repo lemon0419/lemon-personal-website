@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useI18n } from '@/contexts/I18nContext';
 import { t } from '@/lib/i18n';
-import { ChevronLeft, ChevronRight, Eye, FileText, ArrowUpRight, Library, Timer, Clock, EyeIcon, Gift, BookOpen } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, FileText, ArrowUpRight, Library, Timer, Clock, EyeIcon, Gift, BookOpen, Flower2 } from 'lucide-react';
 import { useSpotlight } from '@/hooks/useSpotlight';
 
 // ========== 数据 ==========
@@ -289,6 +289,54 @@ function PrototypeCard({ locale }: { locale: 'zh' | 'en' }) {
         </h4>
         <p className="text-[11px] text-muted-foreground leading-relaxed mb-3 flex-1">
           {t(locale, 'project2Desc')}
+        </p>
+        <div className="flex items-center gap-1 text-xs font-medium text-primary group-hover:text-accent transition-colors">
+          <span>{t(locale, 'viewProject')}</span>
+          <ArrowUpRight className="w-3 h-3" />
+        </div>
+      </div>
+    </a>
+  );
+}
+
+/* 手势种花卡片 — 摄像头互动作作品，封面为真实渲染截图 */
+function GestureGardenCard({ locale }: { locale: 'zh' | 'en' }) {
+  const spotlightRef = useSpotlight<HTMLAnchorElement>();
+
+  return (
+    <a
+      ref={spotlightRef}
+      href="/works/gesture-garden.html"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="spotlight-card group relative bg-card border border-border/60 rounded-2xl overflow-hidden
+                 diffusion-shadow hover:border-primary/20 transition-all duration-400 flex flex-col h-full"
+    >
+      {/* 视觉区域 — 深色星空里的发光植物 */}
+      <div className="relative h-[180px] overflow-hidden flex-shrink-0" style={{ background: '#0b0f16' }}>
+        <img
+          src="/works/gesture-garden/cover.jpg"
+          alt={t(locale, 'project6')}
+          loading="lazy"
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+        <div className="absolute top-3 left-3 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/75 dark:bg-black/40 backdrop-blur-sm text-[10px] font-medium text-foreground/80">
+          <Flower2 className="w-3 h-3" />
+          <span>{t(locale, 'interactiveProject')}</span>
+        </div>
+        <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-black/45 backdrop-blur-sm text-[9px] font-bold tracking-wider text-white/85">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          LIVE
+        </span>
+      </div>
+
+      {/* 信息区 */}
+      <div className="relative z-10 p-4 flex flex-col flex-1">
+        <h4 className="text-sm font-bold text-foreground leading-tight group-hover:text-primary transition-colors mb-2">
+          {t(locale, 'project6')}
+        </h4>
+        <p className="text-[11px] text-muted-foreground leading-relaxed mb-3 flex-1">
+          {t(locale, 'project6Desc')}
         </p>
         <div className="flex items-center gap-1 text-xs font-medium text-primary group-hover:text-accent transition-colors">
           <span>{t(locale, 'viewProject')}</span>
@@ -607,6 +655,7 @@ export default function PortfolioSection() {
 
         {/* 2列等大卡片 */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <GestureGardenCard locale={locale} />
           <SudokuCard />
           <PrototypeCard locale={locale} />
           <PomodoroCard locale={locale} />

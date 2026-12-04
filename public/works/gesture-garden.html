@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>手势种花 · Gesture Garden</title>
+  <meta name="description" content="用摄像头识别手势，在屏幕里种出一片会发光的花园。食指选元素，👌 手势沿轨迹生长，松手绽放。" />
+  <meta name="theme-color" content="#0b0f16" />
+  <meta property="og:title" content="手势种花 · Gesture Garden" />
+  <meta property="og:description" content="抬手比一个 👌，让花沿着你手指的轨迹长出来。" />
+  <meta property="og:image" content="/works/gesture-garden/cover.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="gesture-garden/garden.css" />
+  <script src="gesture-garden/vendor/mediapipe/hands.js" defer></script>
+  <script src="gesture-garden/garden-themes.js" defer></script>
+  <script src="gesture-garden/garden-audio.js" defer></script>
+  <script src="gesture-garden/garden.js" defer></script>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <video id="camera" playsinline muted autoplay></video>
+    <canvas id="gardenCanvas"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand-mini">
+        <span class="brand-dot"></span>GESTURE GARDEN
+      </div>
+      <nav class="tools" id="tools" aria-label="种植元素">
+        <button type="button" data-tool="clear" class="is-clear">清空</button>
+        <button type="button" data-tool="pearl">珍珠</button>
+        <button type="button" data-tool="flower" class="is-active">小花</button>
+        <button type="button" data-tool="grass">小草</button>
+        <button type="button" data-tool="vine">藤蔓</button>
+        <button type="button" data-tool="branch">花枝</button>
+        <button type="button" data-tool="butterfly">蝴蝶</button>
+      </nav>
+      <button class="sound-toggle" id="soundBtn" type="button" aria-pressed="true" title="轻音乐：开">
+        <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.4h3.3L12.2 5.4v13.2L7.3 14.6H4z" fill="currentColor" />
+          <path d="M15.3 9.3a3.9 3.9 0 0 1 0 5.4M17.9 6.7a7.5 7.5 0 0 1 0 10.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.4h3.3L12.2 5.4v13.2L7.3 14.6H4z" fill="currentColor" />
+          <path d="M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+      </button>
+      <div class="top-status"><span id="statusDot"></span><span id="statusText">未启动</span></div>
+    </header>
+
+    <div class="hint" id="hint">
+      <span class="hint-key">食指伸出·其余握拳</span> 指向菜单即切换 · <span class="hint-key">👌 手势</span> 沿轨迹生长 · <span class="hint-key">松手</span> 收笔绽放 · <span class="hint-key">五指张开</span> 无交互
+    </div>
+
+    <div class="start-overlay" id="startOverlay">
+      <div class="start-card">
+        <div class="start-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none"><path d="M21 37V14a5 5 0 0 1 10 0v17m0-3V9a5 5 0 0 1 10 0v19m0-4v-9a5 5 0 0 1 10 0v19c0 13-7 21-20 21-8 0-13-4-17-11l-5-10a5 5 0 0 1 8-5l4 5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h1>手势种花</h1>
+        <p>三种手势控制一切：<b>食指伸出、其余握拳</b>，食指尖指向顶部菜单即切换元素；<b>👌 手势</b>（拇指与食指圈在一起、其余三指伸直），茎从画面底部长到指尖圈中心，之后手往哪走、怎么转弯，小花小草就沿这条轨迹生长，松手后花朵依次绽放；<b>五指张开</b>表示不交互，不会误触。六种元素各有形态——珍珠串、小花、小草、藤蔓、花枝、蝴蝶。没有摄像头时，也可以直接用鼠标拖动来画。</p>
+        <div class="start-actions">
+          <button class="start-btn" id="startBtn" type="button">开启摄像头，开始种花</button>
+          <button class="start-btn start-btn-ghost" id="demoBtn" type="button">免摄像头，用鼠标体验</button>
+        </div>
+        <p class="start-note" id="startNote">摄像头画面仅在本地处理 · 进入后播放轻柔环境音乐，右上角可随时关闭 · 建议使用 Chrome / Edge</p>
+      </div>
+    </div>
+
+    <div class="corner-info">
+      <span id="fps">-- FPS</span><span class="sep"></span><span id="count">0 笔</span><span class="sep"></span><span>当前：<b id="currentTool">小花</b></span>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>
