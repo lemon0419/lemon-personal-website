@@ -1,7 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useI18n } from '@/contexts/I18nContext';
 import { t } from '@/lib/i18n';
-import { cloud } from '@/lib/cloud';
 import { Send, User, Sparkles } from 'lucide-react';
 
 interface Message {
@@ -147,25 +146,62 @@ export default function DigitalTwinChat() {
       let accumulatedContent = '';
 
       try {
-        for await (const chunk of cloud.llm.chat.completions.create({
-          model: 'auto',
-          messages: allMessages,
-          stream: true,
-          temperature: 0.85,
-          conversationId: conversationIdRef.current,
+        // 通过同域服务端代理调用 AI（避免跨域限制，Vercel / WorkBuddy 域名均可用）
+        const resp = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'auto',
+            messages: allMessages,
+            stream: true,
+            temperature: 0.85,
+            conversationId: conversationIdRef.current,
+          }),
           signal: controller.signal,
-        })) {
-          const delta = chunk.choices[0]?.delta;
-          if (delta?.content) {
-            accumulatedContent += delta.content;
-            const snapshot = accumulatedContent;
-            setMessages((prev) => {
-              const last = prev[prev.length - 1];
-              if (last && last.role === 'assistant') {
-                return [...prev.slice(0, -1), { ...last, content: snapshot }];
+        });
+
+        if (!resp.ok || !resp.body) {
+          let detail = '';
+          try {
+            const j = await resp.json();
+            detail = j?.detail || j?.message || '';
+          } catch {
+            /* ignore */
+          }
+          throw new Error(`request_failed ${resp.status} ${detail}`);
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let nl: number;
+          while ((nl = buffer.indexOf('\n')) >= 0) {
+            const line = buffer.slice(0, nl).replace(/\r$/, '').trim();
+            buffer = buffer.slice(nl + 1);
+            if (!line.startsWith('data:')) continue;
+            const data = line.slice(5).trim();
+            if (!data || data === '[DONE]') continue;
+            try {
+              const json = JSON.parse(data);
+              const delta = json.choices?.[0]?.delta?.content;
+              if (delta) {
+                accumulatedContent += delta;
+                const snapshot = accumulatedContent;
+                setMessages((prev) => {
+                  const last = prev[prev.length - 1];
+                  if (last && last.role === 'assistant') {
+                    return [...prev.slice(0, -1), { ...last, content: snapshot }];
+                  }
+                  return [...prev, { role: 'assistant', content: snapshot }];
+                });
               }
-              return [...prev, { role: 'assistant', content: snapshot }];
-            });
+            } catch {
+              /* skip malformed frame */
+            }
           }
         }
       } catch (error) {
